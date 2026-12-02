@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kuzu ile İngilizce</title>
+<script src="config.js"></script>
+<meta name="theme-color" content="#fff6df">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kuzu ile İngilizce">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style>
+:root{--bg:#fff6df;--card:#fff;--ink:#2b2b3a;--lock:#d9d4c7;--shadow:rgba(0,0,0,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1d2b;--card:#2f2c44;--ink:#f6f2ea;--lock:#4a4760;--shadow:rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#1f1d2b;--card:#2f2c44;--ink:#f6f2ea;--lock:#4a4760;--shadow:rgba(0,0,0,.5)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Baloo 2","Nunito","Trebuchet MS",system-ui,sans-serif;overflow:hidden}
+#app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:12px 16px}
+h1{margin:0;font-size:34px;text-align:center}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:56px}
+.btn{border:0;border-radius:28px;font:inherit;color:#fff;cursor:pointer;box-shadow:0 6px 0 var(--shadow);transition:transform .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--shadow)}
+.round{width:56px;height:56px;border-radius:50%;font-size:28px;background:var(--card);color:var(--ink)}
+#map{flex:1;overflow-y:auto;padding:8px 0 40px;display:flex;flex-direction:column;gap:18px}
+.mascot{font-size:80px;text-align:center;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.lv{display:flex;align-items:center;gap:16px;padding:14px 18px;font-size:26px;text-align:left;width:86%}
+.lv .ic{font-size:52px}.lv .n{font-size:20px;opacity:.9}
+.lv:nth-child(even){align-self:flex-end}.lv:nth-child(odd){align-self:flex-start}
+.lv.lock{background:var(--lock)!important;box-shadow:none;cursor:default}
+.stars{letter-spacing:2px;font-size:22px}
+#game{flex:1;display:none;flex-direction:column}
+.dots{display:flex;gap:8px;flex:1;justify-content:center}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--lock)}.dot.on{background:#ffb703}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+#big{font-size:min(34vw,160px);line-height:1}
+#txt{font-size:clamp(24px,7vw,36px);font-weight:700;padding:0 8px}
+#say{width:92px;height:92px;border-radius:50%;font-size:46px;background:#4ecdc4}
+#opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-bottom:18px}
+#opts.col{grid-template-columns:1fr}
+.o{background:var(--card);color:var(--ink);min-height:110px;font-size:clamp(46px,15vw,70px);border:5px solid transparent}
+#opts.col .o{min-height:78px;font-size:30px}
+.o.bad{animation:shake .4s;border-color:#ff6b6b}
+.o.good{border-color:#4ecdc4;background:#d9fff6;color:#222;transform:scale(1.06)}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#done{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+#done .stars{font-size:64px}
+.go{padding:18px 44px;font-size:34px;background:#ff6b6b}
+.fx{position:fixed;left:0;top:0;pointer-events:none;font-size:34px;animation:fly 1.1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+#prof{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;overflow-y:auto}
+#nm{font:inherit;font-size:24px;text-align:center;padding:12px;border-radius:20px;border:3px solid var(--lock);background:var(--card);color:var(--ink);width:90%}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+#lvs{display:flex;flex-direction:column;gap:10px;width:100%}
+.av{height:68px;font-size:38px;background:var(--card);color:var(--ink);border:4px solid transparent}
+.av.l{height:auto;padding:12px;font-size:22px}
+.av.sel{border-color:#ffb703}
+.top h1{font-size:28px;flex:1}
+#txt{white-space:pre-line}
+#opts.pop{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;min-height:250px}
+#opts.pop .o{width:30%;min-width:96px;height:130px;min-height:0;border-radius:50% 50% 46% 46%;color:#fff;font-size:clamp(40px,12vw,60px);border:0;animation:float 2.6s ease-in-out infinite;word-break:break-word;padding:4px}
+#opts.pop.tx .o{font-size:clamp(15px,4.4vw,22px);width:31%}
+#opts.pop .o:nth-child(1){background:#ff6b6b}#opts.pop .o:nth-child(2){background:#f4a300;animation-delay:.5s}#opts.pop .o:nth-child(3){background:#6c8cff;animation-delay:1s}
+#opts.pop .o.bad{animation:shake .4s}
+#opts.pop .o.good{background:#ffd166!important;color:#222!important;animation:burst .45s forwards}
+@keyframes float{50%{transform:translateY(-14px)}}
+@keyframes burst{to{transform:scale(1.7);opacity:0}}
+#mem{display:none;grid-template-columns:repeat(3,1fr);gap:12px;flex:1;align-content:center;padding-bottom:18px}
+.card{background:#6c8cff;font-size:clamp(26px,8vw,40px);min-height:96px;padding:4px}
+.card.up{background:var(--card);color:var(--ink)}
+.card.ok{background:#4ecdc4;color:#222}
+#board{display:none;flex:1;flex-direction:column;min-height:0}
+#bl{flex:1;overflow-y:auto;padding:8px 0 30px}
+.tabs{display:flex;gap:10px;margin:6px 0 12px}.tabs .av{flex:1;height:auto;padding:10px;font-size:20px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--card);border-radius:20px;margin-bottom:8px;font-size:22px;border:3px solid transparent}
+.row.me{border-color:#ffb703}.rk{width:44px;text-align:center;font-weight:700}.pts{margin-left:auto;font-weight:700}.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkc{background:linear-gradient(135deg,#ff8a00,#e0457b);color:#fff;border-radius:26px;padding:12px 16px;margin:6px 0 4px;text-align:left;cursor:pointer;flex-shrink:0;animation:pulse 2.6s ease-in-out infinite}
+#r1{font-size:26px;font-weight:800}#r2{font-size:17px;opacity:.95}#r3{font-size:18px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes pulse{50%{transform:scale(1.025)}}
+</style></head>
+<body><div id="app">
+<div id="prof"><div class="mascot">🐑</div><h1>Merhaba! Hello!</h1><input id="nm" maxlength="14" placeholder="İsmin / Name"><div class="grid4" id="avs"></div><div id="lgs" class="grid4" style="grid-template-columns:1fr 1fr"></div><div id="lvs"></div><button class="btn go" id="pgo" aria-label="Başla">▶</button></div>
+<div id="board"><div class="top"><button class="btn round" id="bh" aria-label="Ana sayfa">🏠</button><h1>🏆</h1><div style="width:56px"></div></div><div class="tabs" id="tb"></div><div id="bl"></div></div>
+<div id="mapScreen" style="display:flex;flex-direction:column;flex:1;min-height:0">
+  <div class="top"><button class="btn round" id="av" aria-label="Profil">🦊</button><h1 id="hi">Kuzu ile İngilizce</h1><div style="width:56px"></div></div>
+  <div class="btn rkc" id="rk" role="button"><div id="r1">🏆 Yarış!</div><div id="r2"></div><div id="r3"></div></div>
+  <div id="map"></div>
+</div>
+<div id="game">
+  <div class="top"><button class="btn round" id="home" aria-label="Ana sayfa">🏠</button><div class="dots" id="dots"></div><div style="width:56px"></div></div>
+  <div id="stage"><div id="big"></div><div id="txt"></div><button class="btn" id="say" aria-label="Dinle">🔊</button></div>
+  <div id="opts"></div><div id="mem"></div>
+</div>
+<div id="done"><div class="mascot">🐑</div><div class="stars" id="ds"></div><div id="pt" style="font-size:30px;font-weight:700"></div><button class="btn go" id="next">▶</button></div>
+</div>
+<script>
+const L0=[
+{ic:"🐶",c:"#ff6b6b",n:"Animals",m:"a",it:[["🐶","dog"],["🐱","cat"],["🐟","fish"],["🐦","bird"],["🐮","cow"],["🐸","frog"]]},
+{ic:"🍎",c:"#f4a300",n:"Colors & Food",m:"a",it:[["🍎","apple"],["🍌","banana"],["🍇","grapes"],["🔴","red"],["🔵","blue"],["🟢","green"]]},
+{ic:"🏠",c:"#2fb8ac",n:"Read Words",m:"b",it:[["🏠","house"],["☀️","sun"],["🌙","moon"],["🚗","car"],["📖","book"],["👟","shoe"]]},
+{ic:"😀",c:"#6c8cff",n:"Phrases",m:"b",it:[["😀","I am happy"],["😢","I am sad"],["😴","I am sleepy"],["🍎","I eat an apple"],["🐶","The dog runs"],["🌧️","It is raining"]]},
+{ic:"🧩",c:"#a463f2",n:"Grammar",m:"c",it:[["She ___ a student.","is",["is","are","am"]],["They ___ happy.","are",["is","are","am"]],["I ___ a book yesterday.","read",["read","reads","reading"]],["He ___ to school every day.","goes",["go","goes","going"]],["We have ___ the work.","finished",["finish","finished","finishing"]],["If I ___ rich, I would travel.","were",["am","was","were"]]]},
+{ic:"🎓",c:"#e0457b",n:"Academic",m:"d",it:[["to examine something in detail","analyze"],["an idea proposed to be tested","hypothesis"],["important enough to notice","significant"],["as a result","consequently"],["open to more than one meaning","ambiguous"],["coming after something","subsequent"]]}
+];
+const P=(ic,c,n,m,it,x)=>Object.assign({ic,c,n,m,it},x||{});
+const L=[L0[0],L0[1],L0[2],L0[3],
+P("🎈","#ff8fab","Balloon Pop","a",[["🐶","dog"],["🍎","apple"],["🚗","car"],["🌙","moon"],["🐱","cat"],["🔵","blue"]],{ui:"pop"}),
+P("🃏","#7d6bff","Memory","m",[["🐟","fish"],["🍌","banana"],["☀️","sun"],["📖","book"],["🐸","frog"],["👟","shoe"]]),
+P("🚌","#2fb8ac","Daily Life","b",[["🍳","I have breakfast"],["🚌","I take the bus"],["🛒","I go shopping"],["🚿","I take a shower"],["☕","I drink coffee"],["🛏️","I go to bed"]]),
+L0[4],
+P("⏪","#a463f2","Past Tense","c",[["Yesterday I ___ to the park.","went",["go","went","going"]],["She ___ a letter last night.","wrote",["write","wrote","written"]],["They ___ football on Sunday.","played",["play","played","plays"]],["We ___ at home last week.","stayed",["stay","stayed","staying"]],["He ___ not see the film.","did",["do","did","does"]]]),
+P("⏩","#f4a300","Future & Now","c",[["I ___ visit you tomorrow.","will",["will","did","am"]],["She is ___ a book now.","reading",["read","reading","reads"]],["They are ___ to travel next year.","going",["go","going","went"]],["Look! It ___ snowing.","is",["is","are","do"]],["I ___ watching TV when you called.","was",["was","were","am"]]]),
+P("✅","#6c8cff","Perfect Tenses","c",[["I have ___ this movie before.","seen",["see","saw","seen"]],["She has lived here ___ 2010.","since",["for","since","from"]],["We had ___ dinner before he came.","eaten",["eat","ate","eaten"]],["They have known him ___ ten years.","for",["for","since","at"]],["By next year I will have ___ English.","learned",["learn","learned","learning"]]]),
+P("📄","#e0457b","Reading 1","c",[["Ali has a red bike. He rides it to school every day.\nWhat does Ali ride?","a bike",["a car","a bike","a bus"]],["Anna is tired. She goes to bed at nine.\nWhen does Anna sleep?","at nine",["at nine","at noon","at six"]],["It is sunny today, so we have a picnic in the park.\nWhere is the picnic?","in the park",["at home","in the park","at school"]]]),
+P("🎈","#ff8fab","Word Pop","d",[["a person who lives next to you","neighbor"],["a place where you borrow books","library"],["to make something better","improve"],["very surprised","amazed"],["a short trip for fun","excursion"]],{ui:"pop"}),
+P("🃏","#7d6bff","Synonyms","m",[["big","large"],["happy","glad"],["fast","quick"],["small","tiny"],["begin","start"],["smart","clever"]]),
+P("📰","#e0457b","Reading 2","c",[["Studies show that people who sleep less than six hours are more likely to forget new information.\nWhat is the main idea?","Lack of sleep harms memory",["Sleep is expensive","Lack of sleep harms memory","People forget to eat"]],["The city introduced free buses to reduce traffic and pollution, and congestion fell by 20 percent.\nWhy were buses made free?","To reduce traffic",["To reduce traffic","To raise taxes","To close roads"]],["Although the experiment failed, the researchers learned valuable lessons from it.\nWhat is true?","They learned from failure",["It was a success","They learned from failure","They stopped research"]]]),
+L0[5],
+P("🌍","#2b7de9","IELTS Words","d",[["to make something clear by describing it","illustrate"],["a gradual increase over time","trend"],["to cause something to happen","contribute"],["relating to the whole population","widespread"],["to reduce in amount","decline"],["something that stops progress","obstacle"]]),
+P("🏛️","#c0392b","TOEFL Words","d",[["to prove or show to be true","demonstrate"],["existing in large quantity","abundant"],["a basic principle or rule","fundamental"],["to look at something closely and critically","scrutinize"],["lasting for a very short time","ephemeral"],["using few words","concise"]]),
+P("🎓","#5b3cc4","Academic Adjectives","d",[["difficult to understand because of many parts","complex"],["based on facts, not opinion","objective"],["possible to do in practice","feasible"],["impossible to avoid","inevitable"],["so small it hardly matters","negligible"],["spreading widely through everything","pervasive"]],{ui:"pop"}),
+P("🔗","#0e8f84","Collocations 1","c",[["The team will ___ a survey.","conduct",["conduct","do","build"]],["Education plays a crucial ___ in development.","role",["role","job","work"]],["A vast ___ of experts agree.","majority",["number","majority","most"]],["Pollution ___ a serious threat.","poses",["poses","makes","puts"]],["We must take the cost into ___.","account",["account","mind","count"]]]),
+P("🃏","#7d6bff","Collocation Memory","m",[["conduct","research"],["draw","a conclusion"],["pose","a threat"],["raise","awareness"],["reach","a consensus"],["bear","in mind"]]),
+P("🧬","#c0392b","Academic Grammar","c",[["The data ___ analyzed by two teams.","were",["was","were","is"]],["The scientist ___ theory changed physics won a prize.","whose",["who","whose","which"]],["The samples, ___ were collected in May, were tested.","which",["that","which","what"]],["Not only ___ the method efficient, but it is cheap.","is",["is","does","has"]],["Had I known, I ___ have acted differently.","would",["will","would","did"]]]),
+P("⚖️","#a463f2","Advanced Grammar","c",[["Hardly had she arrived ___ it began to rain.","when",["than","when","as"]],["It is essential that he ___ present.","be",["is","be","was"]],["Were it not for funding, the project ___ collapse.","would",["will","would","had"]],["Rarely ___ such results been recorded.","have",["have","are","did"]],["Little ___ they know about the risks.","did",["did","do","have"]]]),
+P("➡️","#f4a300","Linking Words","c",[["___ the high cost, the project continued.","Despite",["Despite","Although","However"]],["The test was easy; ___, many failed.","nevertheless",["nevertheless","because","whereas"]],["Prices fell; ___, demand rose.","consequently",["consequently","despite","unless"]],["___ some argue otherwise, the evidence is clear.","Although",["Despite","Although","Moreover"]],["Solar power is clean; ___, it is costly to install.","however",["however","therefore","hence"]]]),
+P("🎈","#ff8fab","Academic Pop","d",[["to support an idea with evidence","substantiate"],["to make something less severe","mitigate"],["a widely held but false belief","misconception"],["to combine into one whole","integrate"],["the situation around an event","context"],["unwilling to do something","reluctant"]],{ui:"pop"}),
+P("📚","#2b7de9","Academic Reading 1","c",[["Notwithstanding the proliferation of renewable technologies, fossil fuels remain entrenched in global energy infrastructure, largely because of the substantial capital already invested in them.\nWhy do fossil fuels persist?","Large existing investment",["Renewables are banned","Large existing investment","They are cleaner"]],["Whereas early linguists emphasized grammatical rules, contemporary scholars increasingly argue that meaning emerges from usage in context.\nWhat do contemporary scholars stress?","Meaning arises from context",["Strict grammar rules","Meaning arises from context","Spelling reform"]],["The author contends that economic growth, though desirable, is not an unequivocal good, since it often exacerbates inequality.\nWhat is the author’s view?","Growth has drawbacks",["Growth is always good","Growth has drawbacks","Inequality is irrelevant"]]]),
+P("🏆","#e0457b","Academic Reading 2","c",[["Paradoxically, the more information individuals encounter, the less capable they may become of discerning reliable sources, as cognitive overload fosters reliance on heuristics.\nWhat is paradoxical?","More information may reduce judgment",["Information is scarce","More information may reduce judgment","People read less"]],["While the correlation between income and happiness is well documented, causation remains contentious, since unobserved variables may confound the relationship.\nWhat remains disputed?","Whether income causes happiness",["Whether they correlate","Whether income causes happiness","Whether happiness exists"]],["The committee’s recommendations, albeit well intentioned, were deemed impractical, given the prevailing fiscal constraints.\nWhy were they rejected?","Budget limits made them unrealistic",["They were badly written","Budget limits made them unrealistic","Nobody read them"]]])
+];
+let S={u:0,s:[],p:null};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("ll")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("ll",JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const sh=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace("___","blank"));u.lang="en-US";u.rate=.8;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
+function beep(ok){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?660:200;g.gain.value=.12;o.start();o.stop(c.currentTime+(ok?.25:.15))}catch(e){}}
+function fx(){for(let i=0;i<14;i++){const e=document.createElement("div");e.className="fx";e.textContent=["⭐","🎉","✨","💛"][i%4];e.style.left="50vw";e.style.top="40vh";e.style.setProperty("--x",(Math.random()*300-150)+"px");e.style.setProperty("--y",(Math.random()*-300-20)+"px");document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
+function stars(n){return "⭐".repeat(n)+"☆".repeat(3-n)}
+function showMap(){
+  if(!S.p)return showProf();
+  $("game").style.display=$("done").style.display=$("prof").style.display=$("board").style.display="none";$("mapScreen").style.display="flex";home();$("av").textContent=S.p.a;$("hi").textContent=S.p.n||"Kuzu ile İngilizce";$("av").onclick=showProf;
+  const m=$("map");m.innerHTML="";
+  L.forEach((l,i)=>{const b=document.createElement("button"),ok=i<=S.u;
+    b.className="btn lv"+(ok?"":" lock");b.style.background=l.c;
+    b.innerHTML=`<span class="ic">${ok?l.ic:"🔒"}</span><span><div>${i+1}</div><div class="n">${l.n}</div><div class="stars">${S.s[i]?stars(S.s[i]):""}</div></span>`;
+    if(ok)b.onclick=()=>play(i);m.appendChild(b)});
+}
+let lv,qs,qi,miss,lock;
+function play(i){lv=i;qs=sh(L[i].it);qi=0;miss=0;$("mapScreen").style.display="none";$("done").style.display="none";$("game").style.display="flex";
+  $("dots").innerHTML=qs.map(()=>'<div class="dot"></div>').join("");ask()}
+function ask(){
+  lock=false;const l=L[lv],q=qs[qi],o=$("opts");o.innerHTML="";
+  const M=l.m=="m";$("mem").style.display=M?"grid":"none";$("stage").style.display=$("opts").style.display=M?"none":"";$("txt").style.fontSize="";if(M)return memStart();
+  [...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i<qi));
+  let say,ans,opts,col=false;
+  $("big").textContent="";$("txt").textContent="";
+  if(l.m=="a"){say=q[1];ans=q[0];opts=sh([ans,...sh(l.it.filter(x=>x!=q)).slice(0,2).map(x=>x[0])]);$("big").textContent="🔊";if(!l.ui){$("txt").textContent=say;$("txt").style.fontSize="52px"}}
+  else if(l.m=="b"){say=q[1];ans=q[1];$("big").textContent=q[0];opts=sh([ans,...sh(l.it.filter(x=>x!=q)).slice(0,2).map(x=>x[1])]);col=true}
+  else if(l.m=="c"){say=q[0];ans=q[1];$("txt").textContent=q[0];$("txt").style.fontSize=q[0].length>60?"20px":"";opts=sh(q[2]);col=true}
+  else{say=q[1];ans=q[1];$("txt").textContent=q[0];opts=sh([ans,...sh(l.it.filter(x=>x!=q)).slice(0,2).map(x=>x[1])]);col=true}
+  o.className=l.ui=="pop"?"pop"+(col?" tx":""):col?"col":"";
+  opts.forEach(v=>{const b=document.createElement("button");b.className="btn o";b.textContent=v;b.onclick=()=>pick(b,v==ans,q);o.appendChild(b)});
+  $("say").onclick=()=>speak(say);setTimeout(()=>speak(say),350);
+}
+function pick(b,ok,q){
+  if(lock)return;
+  if(!ok){miss++;beep(0);b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),450);return}
+  lock=true;b.classList.add("good");beep(1);fx();
+  speak(L[lv].m=="c"&&q[0].length<60?q[0].replace("___",q[1]):q[1]);
+  setTimeout(()=>{qi++;qi<qs.length?ask():finish()},1400)
+}
+function finish(){
+  const n=miss<=1?3:miss<=4?2:1;S.s[lv]=Math.max(S.s[lv]||0,n);const pts=Math.max(0,qs.length*10-miss*5)+n*20;$("pt").textContent="+"+pts+" puan";submit(lv,pts);if(lv==S.u&&lv<L.length-1)S.u=lv+1;save();
+  $("game").style.display="none";$("done").style.display="flex";$("ds").textContent=stars(n);fx();speak("Great job!");
+}
+$("home").onclick=showMap;$("bh").onclick=showMap;$("rk").onclick=()=>showBoard();
+const CFG=window.KUZU_CFG||{};
+async function rpc(fn,body){if(!CFG.url||!CFG.key)throw 0;const r=await fetch(CFG.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw 1;return r.json()}
+function pid(){if(!S.pid){S.pid=crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=="x"?r:r&3|8).toString(16)});save()}return S.pid}
+const sleep=t=>new Promise(r=>setTimeout(r,t));
+async function send(l,p){return rpc("submit_level",{p_id:pid(),p_nick:S.p.n||"Kuzu"+pid().slice(0,4),p_avatar:S.p.a,p_league:S.p.g||"kids",p_level:+l+1,p_points:p})}
+async function submit(l,p){S.q=S.q||{};S.q[l]=Math.max(S.q[l]||0,p);save();await flush(true)}
+let fl=false;
+async function flush(show){if(fl)return;fl=true;try{for(const l of Object.keys(S.q||{})){await send(l,S.q[l]);delete S.q[l];save();await sleep(3200)}if(show){const r=await rpc("my_rank",{p_id:pid()});if(r){const o=S.rk;S.rk=r;save();$("pt").textContent+="  🏆 #"+r+(o&&r<o?"  ⬆️ "+(o-r)+" basamak!":"")}}}catch(e){}fl=false}
+async function home(){$("r1").textContent="🏆 Yarış!";$("r2").textContent="Sıralamayı gör, rakiplerini geç!";$("r3").textContent="";
+  try{const d=await rpc("home_info",{p_id:S.pid||null,p_league:S.p.g||"kids"});
+    if(d.rank){S.rk=d.rank;$("r1").textContent="🏆 Sıran #"+d.rank+" · "+d.total+" puan";
+      $("r2").textContent=d.rival?"🔥 Önündeki "+(d.rival.avatar||"")+" "+d.rival.nick+" · sadece "+d.rival.gap+" puan fark!":"👑 Lider sensin! Seni yakalamaya çalışıyorlar!"}
+    else{$("r1").textContent="🏆 Sıralamaya gir!";$("r2").textContent="Bir seviyeyi bitir, yarışa katıl."}
+    $("r3").textContent=(d.top||[]).map((t,i)=>["🥇","🥈","🥉"][i]+" "+(t.avatar||"")+String(t.nick).slice(0,8)+" "+t.total).join("   ")}catch(e){}}
+async function showBoard(g){$("mapScreen").style.display=$("done").style.display=$("game").style.display="none";$("board").style.display="flex";g=g||S.p.g||"kids";
+  const T=$("tb");T.innerHTML="";[["🧒 Çocuk","kids"],["🧑 Yetişkin","adults"]].forEach(([t,v])=>{const b=document.createElement("button");b.className="btn av l"+(v==g?" sel":"");b.textContent=t;b.onclick=()=>showBoard(v);T.appendChild(b)});
+  const L2=$("bl");L2.textContent="⏳";flush(false);
+  try{const rows=await rpc("leaderboard",{p_league:g,p_id:pid()});L2.innerHTML="";
+    if(!rows.length)L2.textContent="Henüz kimse yok. İlk sen ol! 🐑";
+    rows.forEach(x=>{if(x.rank>21){const g2=document.createElement("div");g2.textContent="⋯";g2.style.textAlign="center";L2.appendChild(g2)}const d=document.createElement("div");d.className="row"+(x.is_me?" me":"");const a=(t,c)=>{const e=document.createElement("span");e.className=c;e.textContent=t;d.appendChild(e)};a(["🥇","🥈","🥉"][x.rank-1]||x.rank,"rk");a(String(x.avatar||"🐑").slice(0,4)+" "+String(x.nick).slice(0,14),"nm");a(String(x.total),"pts");L2.appendChild(d)})
+  }catch(e){L2.textContent="Sıralama şu an açılamıyor. İnternetini kontrol et."}}
+function memStart(){const g=$("mem");g.innerHTML="";let open=[],done=0;lock=false;const em=v=>/\p{Extended_Pictographic}/u.test(v);
+  sh(qs.flatMap((p,i)=>[[i,p[0]],[i,p[1]]])).forEach(([id,v])=>{const b=document.createElement("button");b.className="btn card";b.textContent="❓";
+    b.onclick=()=>{if(lock||b.classList.contains("up"))return;b.classList.add("up");b.textContent=v;speak(em(v)?qs[id][1]:v);open.push(b);
+      if(open.length==2){const[x,y]=open;open=[];
+        if(x.dataset.id==y.dataset.id){done++;beep(1);fx();x.classList.add("ok");y.classList.add("ok");[...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i<done));if(done==qs.length)setTimeout(finish,900)}
+        else{miss++;lock=true;beep(0);setTimeout(()=>{[x,y].forEach(c=>{c.classList.remove("up");c.textContent="❓"});lock=false},900)}}};
+    b.dataset.id=id;g.appendChild(b)})}
+let sel={a:"🦊",l:0,g:"kids"};
+function showProf(){$("mapScreen").style.display=$("game").style.display=$("done").style.display="none";$("prof").style.display="flex";sel={a:S.p?S.p.a:"🦊",l:0,g:S.p&&S.p.g||"kids"};$("nm").value=S.p?S.p.n:"";rp()}
+function rp(){const A=$("avs"),V=$("lvs"),G=$("lgs");A.innerHTML=V.innerHTML=G.innerHTML="";[["🧒 Çocuk","kids"],["🧑 Yetişkin","adults"]].forEach(([t,v])=>{const b=document.createElement("button");b.className="btn av l"+(v==sel.g?" sel":"");b.textContent=t;b.onclick=()=>{sel.g=v;rp()};G.appendChild(b)});
+  ["🦊","🐼","🐰","🐯","🦄","🐸","🐙","🦁"].forEach(a=>{const b=document.createElement("button");b.className="btn av"+(a==sel.a?" sel":"");b.textContent=a;b.onclick=()=>{sel.a=a;rp()};A.appendChild(b)});
+  [["🌱 Sıfırdan başla",0],["🌿 Biraz biliyorum",6],["🌳 İleri seviye",12],["🎓 Akademik",18]].forEach(([t,v])=>{const b=document.createElement("button");b.className="btn av l"+(v==sel.l?" sel":"");b.textContent=t;b.onclick=()=>{sel.l=v;rp()};V.appendChild(b)})}
+$("pgo").onclick=()=>{S.p={n:$("nm").value.trim(),a:sel.a,g:sel.g};S.u=Math.max(S.u,sel.l);save();showMap()};
+$("next").onclick=()=>lv<L.length-1?play(lv+1):showMap();
+showMap();
+if("serviceWorker" in navigator){addEventListener("load",()=>{try{navigator.serviceWorker.register("sw.js")}catch(e){}})}
+</script></body></html>
